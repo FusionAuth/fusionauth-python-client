@@ -2514,16 +2514,22 @@ class FusionAuthClient:
             .patch() \
             .go()
 
-    def patch_registration(self, user_id, request):
+    def patch_registration(self, user_id, request, application_id=None):
         """
-        Updates, via PATCH, the registration for the user with the given Id and the application defined in the request.
+        Updates, via PATCH, the registration for the user with the given Id and application Id.
 
         Attributes:
             user_id: The Id of the user whose registration is going to be updated.
             request: The request that contains just the new registration information.
+            application_id: (Optional) The Id of the application. Falls back to request['registration']['applicationId'] if omitted.
         """
+        if application_id is None and isinstance(request, dict):
+            registration = request.get('registration')
+            if isinstance(registration, dict):
+                application_id = registration.get('applicationId')
         return self.start().uri('/api/user/registration') \
             .url_segment(user_id) \
+            .url_segment(application_id) \
             .body_handler(JSONBodyHandler(request)) \
             .patch() \
             .go()
