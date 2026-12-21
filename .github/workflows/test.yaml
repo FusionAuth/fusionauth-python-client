@@ -32,7 +32,17 @@ jobs:
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
           version: 2026.11.7
-          cache_key: "{{default}}-python${{ matrix.version }}"
+          cache: false
+          # The matrix uses versions that are not in the lockfile.
+          install: false
+
+      - name: Cache mise tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/mise
+          key: mise-python-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-${{ hashFiles('mise.*', '.github/workflows/test.yaml') }}
+
+      - run: mise install
 
       - name: Set up FusionAuth
         working-directory: src/test/docker

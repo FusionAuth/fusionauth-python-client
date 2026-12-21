@@ -1,12 +1,39 @@
 [tools]
-# Just for Savant
-java = "temurin-21"
 # Not locking because we run with different versions in tests that we don't want to have to lock
 python = "3.15.2"
 
 [tasks.install]
 description="Installs dependencies"
-run = "pip install ."
+run = [
+  "pip install --upgrade setuptools wheel twine requests deprecated",
+  "pip install .",
+]
+
+[tasks.clean]
+description = "Cleans build output"
+run = "rm -rf dist build"
+
+[tasks.build]
+description = "Builds the source and wheel distributions"
+depends = ["install"]
+run = "python setup.py sdist bdist_wheel"
+
+[tasks.test]
+description = "Runs the tests against a running FusionAuth instance"
+depends = ["build"]
+env = { PYTHONPATH = "src/main/python" }
+run = [
+  "python src/test/python/fusionauth/rest_client_test.py",
+  "python src/test/python/fusionauth/fusionauth_client_test.py",
+]
+
+[tasks.publish]
+description = "Publishes the source and wheel distributions to PyPI"
+run = [
+  { task = "clean" },
+  { task = "build" },
+  "python -m twine upload dist/* --verbose",
+]
 
 [env]
 _.python.venv = { path = ".venv", create = true }
